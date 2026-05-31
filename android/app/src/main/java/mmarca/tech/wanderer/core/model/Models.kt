@@ -45,8 +45,10 @@ data class ActorDto(
     val icon: String? = null,
     val iri: String? = null,
     val user: String? = null,
-    val followers: Int = 0,
-    val following: Int = 0,
+    val followers: String? = null,
+    val following: String? = null,
+    @SerialName("follower_count") val followerCount: Int = 0,
+    @SerialName("following_count") val followingCount: Int = 0,
     val isLocal: Boolean = true,
 )
 
