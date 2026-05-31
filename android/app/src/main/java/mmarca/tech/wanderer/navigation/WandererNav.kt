@@ -188,6 +188,7 @@ private fun WandererNavHost(
             MapScreen(
                 prefs = prefs,
                 repository = container.repository,
+                settingsStore = container.settingsStore,
                 onTrail = { navController.navigate(WandererRoute.TrailDetail.create(it)) },
             )
         }

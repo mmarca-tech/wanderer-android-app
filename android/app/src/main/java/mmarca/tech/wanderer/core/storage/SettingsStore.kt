@@ -18,6 +18,7 @@ data class AppPreferences(
     val trailDisplayMode: String = "cards",
     val trailSort: String = "created",
     val trailSortOrder: String = "+",
+    val mapStyle: String = "openfreemap",
 )
 
 class SettingsStore(private val context: Context) {
@@ -30,6 +31,7 @@ class SettingsStore(private val context: Context) {
             trailDisplayMode = prefs[TRAIL_DISPLAY_MODE] ?: "cards",
             trailSort = prefs[TRAIL_SORT] ?: "created",
             trailSortOrder = prefs[TRAIL_SORT_ORDER] ?: "+",
+            mapStyle = prefs[MAP_STYLE] ?: "openfreemap",
         )
     }
 
@@ -57,6 +59,10 @@ class SettingsStore(private val context: Context) {
         }
     }
 
+    suspend fun setMapStyle(value: String) {
+        context.dataStore.edit { it[MAP_STYLE] = value }
+    }
+
     private companion object {
         val SERVER_URL = stringPreferencesKey("server_url")
         val LANGUAGE = stringPreferencesKey("language")
@@ -65,5 +71,6 @@ class SettingsStore(private val context: Context) {
         val TRAIL_DISPLAY_MODE = stringPreferencesKey("trail_display_mode")
         val TRAIL_SORT = stringPreferencesKey("trail_sort")
         val TRAIL_SORT_ORDER = stringPreferencesKey("trail_sort_order")
+        val MAP_STYLE = stringPreferencesKey("map_style")
     }
 }

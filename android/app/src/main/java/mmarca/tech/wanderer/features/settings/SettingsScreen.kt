@@ -70,6 +70,7 @@ fun SettingsScreen(
     var displayMode by remember(prefs.trailDisplayMode) { mutableStateOf(prefs.trailDisplayMode) }
     var sort by remember(prefs.trailSort) { mutableStateOf(prefs.trailSort) }
     var sortOrder by remember(prefs.trailSortOrder) { mutableStateOf(prefs.trailSortOrder) }
+    var nativeMapStyle by remember(prefs.mapStyle) { mutableStateOf(prefs.mapStyle) }
 
     var user by remember { mutableStateOf<UserDto?>(null) }
     var settings by remember { mutableStateOf<SettingsDto?>(null) }
@@ -170,6 +171,17 @@ fun SettingsScreen(
                 OutlinedTextField(value = sort, onValueChange = { sort = it }, label = { Text("Sort") }, modifier = Modifier.weight(1f), singleLine = true)
                 OutlinedTextField(value = sortOrder, onValueChange = { sortOrder = it }, label = { Text("Order") }, modifier = Modifier.weight(1f), singleLine = true)
             }
+            Text("Map style", fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                mapStyleOptions.take(3).forEach { option ->
+                    FilterChip(selected = nativeMapStyle == option.id, onClick = { nativeMapStyle = option.id }, label = { Text(option.label) })
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                mapStyleOptions.drop(3).forEach { option ->
+                    FilterChip(selected = nativeMapStyle == option.id, onClick = { nativeMapStyle = option.id }, label = { Text(option.label) })
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Dark theme", modifier = Modifier.weight(1f))
                 Switch(checked = darkTheme, onCheckedChange = { darkTheme = it })
@@ -182,6 +194,7 @@ fun SettingsScreen(
                         settingsStore.setUnit(unit)
                         settingsStore.setDarkTheme(darkTheme)
                         settingsStore.setTrailPreferences(displayMode, sort, sortOrder)
+                        settingsStore.setMapStyle(nativeMapStyle)
                         message = "Native preferences saved"
                     }
                 },
@@ -368,3 +381,14 @@ private fun kotlinx.serialization.json.JsonElement?.connectedLabel(): String {
     if (element is JsonPrimitive) return element.contentOrNull ?: "configured"
     return "configured"
 }
+
+private data class MapStyleOption(val id: String, val label: String)
+
+private val mapStyleOptions = listOf(
+    MapStyleOption("openfreemap", "OpenFreeMap"),
+    MapStyleOption("carto-light", "Carto Light"),
+    MapStyleOption("carto-dark", "Carto Dark"),
+    MapStyleOption("opentopo", "OpenTopo"),
+    MapStyleOption("openhiking", "OpenHiking"),
+    MapStyleOption("cyclosm", "CyclOSM"),
+)
