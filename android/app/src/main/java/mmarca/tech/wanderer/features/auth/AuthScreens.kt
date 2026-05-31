@@ -31,7 +31,6 @@ fun ConnectScreen(
     initialServerUrl: String,
     repository: WandererRepository,
     onConnected: () -> Unit,
-    onLogin: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var server by remember { mutableStateOf(initialServerUrl.ifBlank { "http://10.0.2.2:3000" }) }
@@ -62,9 +61,6 @@ fun ConnectScreen(
             },
         ) {
             Text("Save and continue")
-        }
-        OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = onLogin) {
-            Text("Log in")
         }
         error?.let { ErrorState(it) }
     }

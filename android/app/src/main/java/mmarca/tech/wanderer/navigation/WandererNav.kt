@@ -18,17 +18,21 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.flow.map
 import mmarca.tech.wanderer.AppContainer
 import mmarca.tech.wanderer.core.storage.AppPreferences
+import mmarca.tech.wanderer.core.design.LoadingState
 import mmarca.tech.wanderer.features.auth.ConnectScreen
 import mmarca.tech.wanderer.features.auth.LoginScreen
 import mmarca.tech.wanderer.features.auth.RegisterScreen
@@ -45,11 +49,19 @@ import mmarca.tech.wanderer.features.trails.TrailsScreen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WandererRoot(container: AppContainer) {
-    val prefs by container.settingsStore.preferences.collectAsStateWithLifecycle(AppPreferences())
+    val preferences = remember(container.settingsStore) { container.settingsStore.preferences.map { it as AppPreferences? } }
+    val prefsOrNull by preferences.collectAsStateWithLifecycle(initialValue = null)
+    val session by container.sessionStore.session.collectAsStateWithLifecycle()
+    val prefs = prefsOrNull
+    if (prefs == null) {
+        LoadingState()
+        return
+    }
     val navController = rememberNavController()
     val backStack by navController.currentBackStackEntryAsState()
     val route = backStack?.destination?.route
     val showChrome = route !in setOf(WandererRoute.Connect.route, WandererRoute.Login.route, WandererRoute.Register.route)
+    val canShowLogin = prefs.serverUrl.isNotBlank() && !session.isAuthenticated
 
     Scaffold(
         topBar = {
@@ -60,6 +72,19 @@ fun WandererRoot(container: AppContainer) {
                             text = "Wanderer",
                             color = MaterialTheme.colorScheme.onSurface,
                         )
+                    },
+                    actions = {
+                        if (canShowLogin) {
+                            TextButton(
+                                onClick = {
+                                    navController.navigate(WandererRoute.Login.route) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                            ) {
+                                Text("Login")
+                            }
+                        }
                     },
                 )
             }
@@ -85,7 +110,7 @@ fun WandererRoot(container: AppContainer) {
             }
         },
         floatingActionButton = {
-            if (route == WandererRoute.Trails.route || route == WandererRoute.Map.route) {
+            if (session.isAuthenticated && (route == WandererRoute.Trails.route || route == WandererRoute.Map.route)) {
                 FloatingActionButton(onClick = { navController.navigate(WandererRoute.TrailEditor.create()) }) {
                     Icon(Icons.Default.Add, contentDescription = "New trail")
                 }
@@ -124,7 +149,6 @@ private fun WandererNavHost(
                         popUpTo(WandererRoute.Connect.route) { inclusive = true }
                     }
                 },
-                onLogin = { navController.navigate(WandererRoute.Login.route) },
             )
         }
         composable(WandererRoute.Login.route) {
@@ -150,8 +174,6 @@ private fun WandererNavHost(
                 prefs = prefs,
                 repository = container.repository,
                 onTrail = { navController.navigate(WandererRoute.TrailDetail.create(it)) },
-                onLogin = { navController.navigate(WandererRoute.Login.route) },
-                onConfigureServer = { navController.navigate(WandererRoute.Connect.route) },
             )
         }
         composable(WandererRoute.Trails.route) {
@@ -222,7 +244,11 @@ private fun WandererNavHost(
                 repository = container.repository,
                 settingsStore = container.settingsStore,
                 onLogin = { navController.navigate(WandererRoute.Login.route) },
-                onServer = { navController.navigate(WandererRoute.Connect.route) },
+                onServerChanged = {
+                    navController.navigate(WandererRoute.Login.route) {
+                        popUpTo(WandererRoute.Settings.route) { inclusive = true }
+                    }
+                },
             )
         }
     }

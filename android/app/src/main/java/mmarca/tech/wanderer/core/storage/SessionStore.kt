@@ -4,6 +4,9 @@ import android.content.Context
 import android.content.SharedPreferences
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
@@ -28,8 +31,13 @@ class SessionStore(context: Context) {
         explicitNulls = false
         isLenient = true
     }
+    private val state = MutableStateFlow(readSnapshot())
 
-    fun snapshot(): SessionSnapshot {
+    val session: StateFlow<SessionSnapshot> = state.asStateFlow()
+
+    fun snapshot(): SessionSnapshot = state.value
+
+    private fun readSnapshot(): SessionSnapshot {
         val user = read<UserDto>(USER_KEY)
         return SessionSnapshot(
             user = user,
@@ -53,18 +61,22 @@ class SessionStore(context: Context) {
 
     fun saveUser(user: UserDto) {
         prefs.edit().putString(USER_KEY, json.encodeToString(user)).apply()
+        state.value = readSnapshot()
     }
 
     fun saveActor(actor: String?) {
         prefs.edit().putString(ACTOR_KEY, actor.orEmpty()).apply()
+        state.value = readSnapshot()
     }
 
     fun saveSettings(settings: SettingsDto?) {
         prefs.edit().putString(SETTINGS_KEY, settings?.let { json.encodeToString(it) }.orEmpty()).apply()
+        state.value = readSnapshot()
     }
 
     fun clear() {
         prefs.edit().clear().apply()
+        state.value = readSnapshot()
     }
 
     private inline fun <reified T> read(key: String): T? {

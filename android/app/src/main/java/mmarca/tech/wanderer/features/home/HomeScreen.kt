@@ -11,13 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,8 +45,6 @@ fun HomeScreen(
     prefs: AppPreferences,
     repository: WandererRepository,
     onTrail: (String) -> Unit,
-    onLogin: () -> Unit,
-    onConfigureServer: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var payload by remember { mutableStateOf<HomePayload?>(null) }
@@ -96,13 +92,6 @@ fun HomeScreen(
                     ) { Text("Go") }
                 }
                 searchSummary?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = onConfigureServer, modifier = Modifier.weight(1f)) { Text("Server") }
-                    Button(onClick = onLogin, modifier = Modifier.weight(1f)) {
-                        Icon(Icons.Default.Login, null)
-                        Text(" Login")
-                    }
-                }
             }
         }
 

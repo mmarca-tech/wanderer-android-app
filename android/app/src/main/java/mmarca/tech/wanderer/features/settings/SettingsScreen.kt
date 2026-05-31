@@ -60,7 +60,7 @@ fun SettingsScreen(
     repository: WandererRepository,
     settingsStore: SettingsStore,
     onLogin: () -> Unit,
-    onServer: () -> Unit,
+    onServerChanged: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     var serverUrl by remember(prefs.serverUrl) { mutableStateOf(prefs.serverUrl) }
@@ -136,20 +136,28 @@ fun SettingsScreen(
         item {
             SectionTitle("Server")
             LabeledTextField(serverUrl, { serverUrl = it }, "Wanderer server URL")
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        scope.launch {
-                            settingsStore.setServerUrl(serverUrl)
+            Button(
+                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    val normalized = serverUrl.trim().trimEnd('/')
+                    if (normalized.isBlank()) {
+                        error = "Server URL is required"
+                        return@Button
+                    }
+                    scope.launch {
+                        val changed = normalized != prefs.serverUrl.trim().trimEnd('/')
+                        settingsStore.setServerUrl(normalized)
+                        if (changed) {
+                            repository.logout()
+                            onServerChanged()
+                        } else {
                             message = "Server saved"
                         }
-                    },
-                ) {
-                    Icon(Icons.Default.Save, contentDescription = null)
-                    Text(" Save")
-                }
-                OutlinedButton(onClick = onServer, modifier = Modifier.weight(1f)) { Text("Connect") }
+                    }
+                },
+            ) {
+                Icon(Icons.Default.Save, contentDescription = null)
+                Text(" Save")
             }
         }
 
