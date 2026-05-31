@@ -1,6 +1,12 @@
 .DS_Store
 .vscode/
 
+android/.gradle/
+android/build/
+android/app/build/
+android/app/schemas/
+android/local.properties
+
 db/pocketbase*
 
 search/meilisearch*
